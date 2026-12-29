@@ -1,0 +1,105 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - MyShop{% endblock %}
+
+{% block main %}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Contact Us</h1>
+        <p class="text-muted">We would love to hear from you!</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- CONTACT INFORMATION -->
+        <div class="col-lg-5">
+            <div class="p-4 rounded-3 h-100 text-white"
+                 style="background:#2874f0;">
+
+                <h3 class="fw-bold mb-4">Get In Touch</h3>
+
+                <div class="mb-4">
+                    <h5>📧 Email Address</h5>
+                    <p>your-email@example.com</p>
+                </div>
+
+                <div class="mb-4">
+                    <h5>📞 Phone Number</h5>
+                    <p>+91 XXXXXXXXXX</p>
+                </div>
+
+                <div class="mb-4">
+                    <h5>📍 Location</h5>
+                    <p>Your City, India</p>
+                </div>
+
+                <h5>Follow Us</h5>
+                <div class="d-flex gap-3 mt-3">
+                    <a href="#" class="text-white">Instagram</a>
+                    <a href="#" class="text-white">LinkedIn</a>
+                    <a href="#" class="text-white">GitHub</a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- CONTACT FORM -->
+        <div class="col-lg-7">
+            <div class="bg-white shadow-sm rounded-3 p-4">
+
+                <h3 class="fw-bold mb-4">Send Us a Message</h3>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Your Name</label>
+                            <input type="text" name="name"
+                                   class="form-control"
+                                   placeholder="Enter your name" required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" name="email"
+                                   class="form-control"
+                                   placeholder="Enter your email" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Subject</label>
+                            <input type="text" name="subject"
+                                   class="form-control"
+                                   placeholder="Enter subject" required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Message</label>
+                            <textarea name="message"
+                                      class="form-control"
+                                      rows="5"
+                                      placeholder="Write your message..."
+                                      required></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="primary-btn">
+                                Send Message
+                            </button>
+                        </div>
+
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

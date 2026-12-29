@@ -1,0 +1,380 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Orders | MyShop{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block main %}
+
+<div class="container py-5">
+
+    <h2 class="fw-bold mb-2">My Orders</h2>
+    <p class="text-muted mb-4">Track and manage your orders.</p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+
+            <div class="card-body p-4">
+
+                <!-- ORDER HEADER -->
+
+                <div class="d-flex justify-content-between flex-wrap gap-3 mb-3">
+
+                    <div>
+                        <h5 class="fw-bold mb-1">
+                            Order #{{ order.id }}
+                        </h5>
+
+                        <small class="text-muted">
+                            Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+                        </small>
+                    </div>
+
+                    <div class="text-md-end">
+
+                        <h5 class="fw-bold text-success">
+                            ₹{{ order.total_amount }}
+                        </h5>
+
+                        {% if order.status == 'Cancelled' %}
+
+                            <span class="badge bg-danger">Cancelled</span>
+
+                        {% elif order.status == 'Delivered' %}
+
+                            <span class="badge bg-success">Delivered</span>
+
+                        {% elif order.status == 'Shipped' %}
+
+                            <span class="badge bg-info text-dark">Shipped</span>
+
+                        {% else %}
+
+                            <span class="badge bg-primary">
+                                {{ order.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <!-- ORDERED PRODUCTS -->
+
+                <h6 class="fw-bold mb-3">Ordered Products</h6>
+
+                {% for item in order.items.all %}
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <div>
+                        <strong>{{ item.product.title }}</strong>
+
+                        <div class="text-muted small">
+                            Quantity: {{ item.quantity }}
+                        </div>
+                    </div>
+
+                    <div class="fw-semibold">
+                        ₹{{ item.line_total }}
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+                <hr>
+
+                <!-- PAYMENT AND ADDRESS -->
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <h6 class="fw-bold">Payment Details</h6>
+
+                        <p class="mb-1">
+                            Method: {{ order.get_payment_method_display }}
+                        </p>
+
+                        <p class="mb-0">
+                            Payment Status:
+                            <strong>{{ order.payment_status }}</strong>
+                        </p>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <h6 class="fw-bold">Delivery Address</h6>
+
+                        <p class="text-muted mb-0">
+                            {{ order.customer_name }}<br>
+                            {{ order.address }}<br>
+                            {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+                            Phone: {{ order.phone }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <!-- ORDER ACTIONS -->
+
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <!-- TRACK ORDER -->
+
+                        <a href="{% url 'track_order' order.id %}"
+                           class="btn btn-outline-primary">
+
+                            <i class="bi bi-geo-alt"></i>
+                            Track Order
+
+                        </a>
+
+                        <!-- DOWNLOAD INVOICE -->
+
+                        <a href="{% url 'download_invoice' order.id %}"
+                           class="btn btn-outline-success">
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            Download Invoice
+
+                        </a>
+
+                    </div>
+
+                    {% if order.status == 'Order Placed' or order.status == 'Processing' %}
+
+                        <form method="POST"
+                              action="{% url 'cancel_order' order.id %}"
+                              onsubmit="return confirm('Are you sure you want to cancel this order?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-x-circle"></i>
+                                Cancel Order
+                            </button>
+
+                        </form>
+
+                    {% elif order.status == 'Cancelled' %}
+
+                        <span class="text-danger fw-semibold align-self-center">
+                            <i class="bi bi-check-circle"></i>
+                            This order has been cancelled.
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- RETURN REQUEST -->
+
+                {% if order.status == 'Delivered' %}
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-3">Return / Refund</h6>
+
+                    {% if order.return_request %}
+
+                        <div class="alert alert-info mb-0">
+
+                            <strong>Return Request Submitted</strong>
+
+                            <p class="mb-0 mt-2">
+                                Reason: {{ order.return_request.reason }}
+                            </p>
+
+                            <p class="mb-0">
+                                Status:
+                                <strong>{{ order.return_request.status }}</strong>
+                            </p>
+
+                        </div>
+
+                        <!-- REJECTED REQUEST -->
+
+                        {% if order.return_request.status == 'Rejected' %}
+
+                            <div class="alert alert-danger mt-3 mb-0">
+
+                                <strong>Return Request Rejected</strong>
+
+                                <p class="mb-0 mt-2">
+                                    Rejection Reason:
+                                    {{ order.return_request.rejection_reason|default:"No reason provided." }}
+                                </p>
+
+                            </div>
+
+                        <!-- APPROVED REQUEST -->
+
+                        {% elif order.return_request.status == 'Approved' %}
+
+                            <div class="alert alert-success mt-3 mb-0">
+
+                                <strong>Your return request has been approved!</strong>
+
+                                <p class="mb-0 mt-2">
+                                    Our team will process your return.
+                                </p>
+
+                            </div>
+
+                            <!-- REFUND STATUS TRACKING -->
+
+                            <div class="card border-0 bg-light mt-3">
+
+                                <div class="card-body">
+
+                                    <h6 class="fw-bold mb-3">
+                                        <i class="bi bi-wallet2"></i>
+                                        Refund Status
+                                    </h6>
+
+                                    {% if order.return_request.refund_status == 'Not Initiated' %}
+
+                                        <span class="badge bg-secondary">
+                                            Not Initiated
+                                        </span>
+
+                                        <p class="text-muted small mt-2 mb-0">
+                                            Your refund has not been initiated yet.
+                                        </p>
+
+                                    {% elif order.return_request.refund_status == 'Processing' %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            Processing
+                                        </span>
+
+                                        <p class="text-muted small mt-2 mb-0">
+                                            Your refund is currently being processed.
+                                        </p>
+
+                                    {% elif order.return_request.refund_status == 'Refunded' %}
+
+                                        <span class="badge bg-success">
+                                            Refunded
+                                        </span>
+
+                                        <p class="text-success small mt-2 mb-0">
+                                            Your refund has been marked as completed.
+                                        </p>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        <!-- PENDING REQUEST -->
+
+                        {% elif order.return_request.status == 'Pending' %}
+
+                            <div class="alert alert-warning mt-3 mb-0">
+
+                                <strong>Return Request Pending</strong>
+
+                                <p class="mb-0 mt-2">
+                                    Your return request is waiting for admin approval.
+                                </p>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <form method="POST"
+                              action="{% url 'create_return_request' order.id %}">
+
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Select Return Reason
+                                </label>
+
+                                <select name="reason" class="form-select" required>
+
+                                    <option value="">Select Reason</option>
+                                    <option value="Damaged Product">Damaged Product</option>
+                                    <option value="Wrong Product">Wrong Product</option>
+                                    <option value="Product Not As Described">Product Not As Described</option>
+                                    <option value="Quality Issue">Quality Issue</option>
+                                    <option value="Other">Other</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label fw-semibold">
+                                    Description
+                                </label>
+
+                                <textarea name="description"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="Explain why you want to return this product..."></textarea>
+
+                            </div>
+
+                            <button type="submit" class="btn btn-warning">
+
+                                <i class="bi bi-arrow-return-left"></i>
+                                Submit Return Request
+
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="text-center py-5">
+
+            <h4 class="fw-bold">No Orders Yet!</h4>
+
+            <p class="text-muted">
+                You haven't placed any orders yet.
+            </p>
+
+            <a href="{% url 'product' %}" class="btn btn-primary">
+                Start Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

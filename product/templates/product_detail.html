@@ -1,0 +1,159 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ product.title }} | MyShop{% endblock %}
+
+{% block hero %}{% endblock %}
+
+{% block main %}
+<div class="container py-5">
+
+    <div class="row g-5">
+
+        <!-- Product Image -->
+        <div class="col-md-6">
+            {% if product.image %}
+                <img src="{{ product.image }}"
+                     class="img-fluid rounded shadow-sm w-100"
+                     style="max-height: 450px; object-fit: contain;"
+                     alt="{{ product.title }}">
+            {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center"
+                     style="height: 400px;">
+                    No Image Available
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Information -->
+        <div class="col-md-6">
+
+            {% if product.category %}
+                <span class="badge bg-secondary mb-2">
+                    {{ product.category.name }}
+                </span>
+            {% endif %}
+
+            <h2 class="fw-bold">{{ product.title }}</h2>
+
+            <div class="mb-3">
+                {% if average_rating %}
+                    <span class="text-warning">
+                        ★ {{ average_rating|floatformat:1 }}/5
+                    </span>
+                    <span class="text-muted">
+                        ({{ review_count }} reviews)
+                    </span>
+                {% else %}
+                    <span class="text-muted">No reviews yet</span>
+                {% endif %}
+            </div>
+
+            <h3 class="text-success fw-bold">
+                ₹{{ product.price }}
+            </h3>
+
+            <p class="text-muted">{{ product.description }}</p>
+
+            <p>
+                <strong>Availability:</strong>
+                {% if product.stock > 0 %}
+                    <span class="text-success">In Stock ({{ product.stock }})</span>
+                {% else %}
+                    <span class="text-danger">Out of Stock</span>
+                {% endif %}
+            </p>
+
+            {% if product.stock > 0 %}
+                <form method="POST" action="{% url 'add_to_cart' product.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-cart-plus"></i> Add to Cart
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'toggle_wishlist' product.id %}"
+                   class="btn btn-outline-danger mt-3">
+                    <i class="bi bi-heart"></i> Add to Wishlist
+                </a>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Customer Reviews -->
+    <h3 class="fw-bold mb-4">Customer Reviews</h3>
+
+    {% for review in reviews %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="fw-bold">{{ review.user.username }}</h6>
+
+                <div class="text-warning">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}
+                            ★
+                        {% else %}
+                            ☆
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <p class="mb-1">{{ review.comment }}</p>
+                <small class="text-muted">
+                    {{ review.created_at|date:"d M Y" }}
+                </small>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">No reviews available.</p>
+    {% endfor %}
+
+    <!-- Add Review -->
+    {% if user.is_authenticated %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h5 class="fw-bold">Write a Review</h5>
+
+                <form method="POST" action="{% url 'add_review' product.id %}">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="">Select Rating</option>
+                            <option value="5">5 Stars</option>
+                            <option value="4">4 Stars</option>
+                            <option value="3">3 Stars</option>
+                            <option value="2">2 Stars</option>
+                            <option value="1">1 Star</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Comment</label>
+                        <textarea name="comment"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Write your experience..."
+                        ></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        Submit Review
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}">Login</a> to write a review.
+        </p>
+    {% endif %}
+
+</div>
+{% endblock %}

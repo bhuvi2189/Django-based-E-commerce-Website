@@ -1,0 +1,209 @@
+
+{% extends 'base.html' %}
+
+{% block title %}MyShop - Products{% endblock %}
+
+{% block main %}
+
+<!-- Welcome Section -->
+<div class="bg-white rounded p-4 mb-4">
+    <h2>Welcome to MyShop</h2>
+    <p class="text-muted mb-0">
+        Discover products at great prices.
+    </p>
+</div>
+
+
+<!-- Search and Filter Section -->
+<div class="bg-white rounded p-4 mb-4">
+
+    <h5 class="mb-3">Find Your Products</h5>
+
+    <form method="GET" action="{% url 'product' %}">
+
+        <div class="row g-3">
+
+            <!-- Search -->
+            <div class="col-12 col-md-5">
+
+                <label class="form-label">Search Product</label>
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Search products..."
+                    value="{{ search_query }}"
+                >
+
+            </div>
+
+
+            <!-- Category Filter -->
+            <div class="col-12 col-md-3">
+
+                <label class="form-label">Category</label>
+
+                <select name="category" class="form-select">
+
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+
+                    <option
+                        value="{{ category.slug }}"
+                        {% if selected_category == category.slug %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- Sorting -->
+            <div class="col-12 col-md-2">
+
+                <label class="form-label">Sort By</label>
+
+                <select name="sort" class="form-select">
+
+                    <option value="">Default</option>
+
+                    <option value="price_low"
+                        {% if sort_by == 'price_low' %}selected{% endif %}>
+                        Price: Low to High
+                    </option>
+
+                    <option value="price_high"
+                        {% if sort_by == 'price_high' %}selected{% endif %}>
+                        Price: High to Low
+                    </option>
+
+                    <option value="newest"
+                        {% if sort_by == 'newest' %}selected{% endif %}>
+                        Newest
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Search Button -->
+            <div class="col-12 col-md-2 d-flex align-items-end">
+
+                <button type="submit" class="btn primary-btn w-100">
+                    Search
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <!-- Clear Filters -->
+    <div class="mt-3">
+        <a href="{% url 'product' %}" class="text-decoration-none">
+            Clear Search & Filters
+        </a>
+    </div>
+
+</div>
+
+
+<!-- Product Listing -->
+<div class="row g-4">
+
+    {% for product in products %}
+
+    <div class="col-6 col-md-4 col-lg-3">
+
+        <div class="card product-card h-100">
+
+            <img src="{{ product.image }}"
+                 class="card-img-top product-image"
+                 alt="{{ product.title }}">
+
+            <div class="card-body d-flex flex-column">
+
+                <h6>{{ product.title }}</h6>
+
+                <p class="text-muted small">
+                    {{ product.description|truncatewords:12 }}
+                </p>
+
+                <h5>₹{{ product.price }}</h5>
+
+
+                <!-- Product Details -->
+                <a href="{% url 'product_detail' product.id %}"
+                   class="btn btn-outline-primary w-100 mb-2">
+                    View Details
+                </a>
+
+
+                <!-- Add to Cart -->
+                <form method="POST"
+                      action="{% url 'add_to_cart' product.id %}"
+                      class="mt-auto">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn primary-btn w-100">
+                        Add to Cart
+                    </button>
+
+                </form>
+
+
+                <!-- Add to Wishlist -->
+                <form method="POST"
+                      action="{% url 'toggle_wishlist' product.id %}"
+                      class="mt-2">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-outline-danger w-100">
+                        ❤️ Add to Wishlist
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <div class="col-12">
+
+        <div class="bg-white rounded p-5 text-center">
+
+            <h4>No Products Found!</h4>
+
+            <p class="text-muted">
+                Try searching with another product name.
+            </p>
+
+            <a href="{% url 'product' %}" class="btn primary-btn">
+                View All Products
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

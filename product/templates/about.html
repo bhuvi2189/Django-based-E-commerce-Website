@@ -1,0 +1,48 @@
+
+{% extends 'base.html' %}
+
+{% block title %}About Us - MyShop{% endblock %}
+
+{% block main %}
+
+<div class="container py-5">
+
+    <div class="bg-white rounded shadow-sm p-5 text-center">
+
+        <h1 class="mb-3">About MyShop</h1>
+
+        <p class="text-muted">
+            Welcome to MyShop, your trusted online shopping destination.
+        </p>
+
+        <hr>
+
+        <h4>Who We Are</h4>
+
+        <p>
+            MyShop is an ecommerce platform designed to make online
+            shopping simple, convenient and enjoyable.
+        </p>
+
+        <h4 class="mt-4">Our Mission</h4>
+
+        <p>
+            Our mission is to provide customers with a smooth shopping
+            experience, quality products and reliable service.
+        </p>
+
+        <h4 class="mt-4">Why Choose MyShop?</h4>
+
+        <p>
+            Easy Shopping | Secure Checkout | Multiple Payment Options
+        </p>
+
+        <a href="{% url 'product' %}" class="btn primary-btn mt-3">
+            Start Shopping
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

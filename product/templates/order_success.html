@@ -1,0 +1,72 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmation{% endblock %}
+
+{% block main %}
+
+<div class="bg-white rounded p-4">
+
+    <div class="text-center py-3">
+
+        <h1 class="text-success">✓</h1>
+        <h2>Thank You for Your Order!</h2>
+
+        <p class="text-muted">
+            Your order has been placed successfully.
+        </p>
+
+        <h5>Order #{{ order.id }}</h5>
+
+        <span class="badge bg-success">
+            {{ order.payment_status }}
+        </span>
+
+    </div>
+
+    <hr>
+
+    <h5>Delivery Details</h5>
+
+    <p><strong>Name:</strong> {{ order.customer_name }}</p>
+    <p><strong>Phone:</strong> {{ order.phone }}</p>
+    <p><strong>Address:</strong>
+        {{ order.address }}, {{ order.city }},
+        {{ order.state }} - {{ order.pincode }}
+    </p>
+
+    <p><strong>Payment Method:</strong>
+        {{ order.get_payment_method_display }}
+    </p>
+
+    {% if order.payment_type %}
+        <p><strong>Paid Through:</strong> {{ order.payment_type }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h5>Ordered Products</h5>
+
+    {% for item in order.items.all %}
+    <div class="d-flex justify-content-between border-bottom py-2">
+        <span>{{ item.product.title }} × {{ item.quantity }}</span>
+        <span>₹{{ item.line_total }}</span>
+    </div>
+    {% endfor %}
+
+    <hr>
+
+    <div class="d-flex justify-content-between">
+        <h5>Total Amount</h5>
+        <h5>₹{{ order.total_amount }}</h5>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'product' %}" class="btn btn-primary">
+            Continue Shopping
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

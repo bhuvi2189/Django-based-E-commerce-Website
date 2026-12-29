@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - MyShop{% endblock %}
+
+{% block main %}
+
+<div class="container py-4">
+
+    <div class="bg-white rounded shadow-sm p-4 mx-auto"
+         style="max-width:650px;">
+
+        <h3 class="mb-4">{{ page_title }}</h3>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Full Name</label>
+                <input type="text"
+                       name="full_name"
+                       class="form-control"
+                       value="{{ address.full_name|default:'' }}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Phone Number</label>
+                <input type="tel"
+                       name="phone"
+                       class="form-control"
+                       maxlength="15"
+                       value="{{ address.phone|default:'' }}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Complete Address</label>
+                <textarea name="address"
+                          class="form-control"
+                          rows="3"
+                          required>{{ address.address|default:'' }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">City</label>
+                <input type="text"
+                       name="city"
+                       class="form-control"
+                       value="{{ address.city|default:'' }}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">State</label>
+                <input type="text"
+                       name="state"
+                       class="form-control"
+                       value="{{ address.state|default:'' }}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Pincode</label>
+                <input type="text"
+                       name="pincode"
+                       class="form-control"
+                       maxlength="6"
+                       value="{{ address.pincode|default:'' }}"
+                       required>
+            </div>
+
+            <div class="form-check mb-4">
+                <input type="checkbox"
+                       name="is_default"
+                       class="form-check-input"
+                       id="is_default"
+                       {% if address.is_default %}checked{% endif %}>
+
+                <label class="form-check-label" for="is_default">
+                    Set as default address
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Address
+            </button>
+
+            <a href="{% url 'my_account' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

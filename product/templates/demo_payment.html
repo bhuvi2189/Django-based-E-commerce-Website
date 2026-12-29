@@ -1,0 +1,94 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Demo Payment - MyShop{% endblock %}
+
+{% block main %}
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-6">
+
+            <div class="bg-white rounded shadow-sm p-4">
+
+                <h3 class="text-center mb-3">MyShop Demo Payment</h3>
+
+                <p class="text-center text-muted">
+                    This is a simulated payment. No real money will be deducted.
+                </p>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Order ID</strong>
+                    <span>#{{ order.id }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Payment Method</strong>
+                    <span>{{ order.get_payment_method_display }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Customer</strong>
+                    <span>{{ order.customer_name }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <strong>Total Amount</strong>
+                    <strong class="text-success">
+                        ₹{{ order.total_amount }}
+                    </strong>
+                </div>
+
+                <hr>
+
+                {% if error %}
+                    <div class="alert alert-danger">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <h5 class="mb-3">Select Demo Result</h5>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            name="payment_result"
+                            value="success"
+                            class="btn btn-success btn-lg w-100 mb-3">
+
+                        <i class="bi bi-check-circle"></i>
+                        Simulate Payment Success
+
+                    </button>
+
+                    <button type="submit"
+                            name="payment_result"
+                            value="failed"
+                            class="btn btn-outline-danger btn-lg w-100">
+
+                        Simulate Payment Failure
+
+                    </button>
+
+                </form>
+
+                <hr>
+
+                <p class="text-center text-muted small mb-0">
+                    Demo Mode Only | No Real Transaction
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
