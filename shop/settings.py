@@ -64,7 +64,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    
 ]
 
 
@@ -95,8 +94,16 @@ WSGI_APPLICATION = 'shop.wsgi.application'
 
 
 # ==========================================
-# DATABASE
+# DATABASE CONFIGURATION
 # ==========================================
+
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+
+if os.environ.get('VERCEL') and not DATABASE_URL:
+    raise ValueError(
+        "DATABASE_URL is missing in Vercel Environment Variables."
+    )
+
 DATABASES = {
     'default': dj_database_url.config(
         default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
@@ -104,6 +111,7 @@ DATABASES = {
         conn_health_checks=True,
     )
 }
+
 
 # ==========================================
 # PASSWORD VALIDATION
@@ -142,10 +150,6 @@ USE_TZ = True
 # STATIC AND MEDIA FILES
 # ==========================================
 
-# ==========================================
-# STATIC AND MEDIA FILES
-# ==========================================
-
 STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
@@ -162,6 +166,7 @@ STORAGES = {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
     },
 }
+
 
 # ==========================================
 # EMAIL CONFIGURATION - GMAIL SMTP
