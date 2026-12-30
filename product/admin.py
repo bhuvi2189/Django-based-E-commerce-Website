@@ -16,6 +16,19 @@ from .models import (
 from .email_utils import send_order_email
 
 
+def send_status_email(order, subject, message):
+    try:
+        sent = send_order_email(order, subject, message)
+
+        if sent:
+            print(f"STATUS EMAIL SENT: Order #{order.id}")
+        else:
+            print(f"STATUS EMAIL SKIPPED: Order #{order.id} has no registered email.")
+
+    except Exception as e:
+        print(f"STATUS EMAIL ERROR for Order #{order.id}: {repr(e)}")
+
+
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('id', 'name', 'slug')
@@ -61,7 +74,6 @@ class OrderAdmin(admin.ModelAdmin):
     inlines = [OrderItemInline]
 
     def save_model(self, request, obj, form, change):
-
         old_status = None
 
         if change:
@@ -70,43 +82,59 @@ class OrderAdmin(admin.ModelAdmin):
 
         super().save_model(request, obj, form, change)
 
-        if old_status != obj.status:
+        if old_status == obj.status:
+            return
 
-            email_details = {
-                'Shipped': (
-                    'MyShop - Your Order Has Been Shipped',
-                    f"""Hello {obj.customer_name},
+        email_details = {
+            'Shipped': (
+                'MyShop - Your Order Has Been Shipped',
+                f"""Hello {obj.customer_name},
 
 Good news! Your order #{obj.id} has been shipped.
 
 Your order is on its way.
 
-Thank you for shopping with MyShop!
-"""
-                ),
+Thank you for shopping with MyShop!"""
+            ),
 
-                'Delivered': (
-                    'MyShop - Your Order Has Been Delivered',
-                    f"""Hello {obj.customer_name},
+            'Out for Delivery': (
+                'MyShop - Your Order Is Out for Delivery',
+                f"""Hello {obj.customer_name},
+
+Your order #{obj.id} is out for delivery.
+
+Please keep your phone available so the delivery partner can contact you.
+
+Thank you for shopping with MyShop!"""
+            ),
+
+            'Delivered': (
+                'MyShop - Your Order Has Been Delivered',
+                f"""Hello {obj.customer_name},
 
 Your order #{obj.id} has been successfully delivered.
 
-Thank you for shopping with MyShop!
-"""
-                ),
-            }
+We hope you enjoy your purchase.
 
-            if obj.status in email_details:
-                subject, message = email_details[obj.status]
+Thank you for shopping with MyShop!"""
+            ),
 
-                try:
-                    sent = send_order_email(obj, subject, message)
+            'Cancelled': (
+                'MyShop - Your Order Has Been Cancelled',
+                f"""Hello {obj.customer_name},
 
-                    if not sent:
-                        print(f"ORDER EMAIL SKIPPED: Order #{obj.id} has no registered email.")
+Your order #{obj.id} has been cancelled.
 
-                except Exception as e:
-                    print(f"ORDER STATUS EMAIL ERROR: {e}")
+If you have any questions, please contact our support team.
+
+Thank you,
+MyShop Team"""
+            ),
+        }
+
+        if obj.status in email_details:
+            subject, message = email_details[obj.status]
+            send_status_email(obj, subject, message)
 
 
 @admin.register(Wishlist)
@@ -149,10 +177,6 @@ class AddressAdmin(admin.ModelAdmin):
     search_fields = ('user__username', 'full_name', 'phone')
 
 
-# ==========================================
-# RETURN REQUEST ADMIN
-# ==========================================
-
 @admin.register(ReturnRequest)
 class ReturnRequestAdmin(admin.ModelAdmin):
 
@@ -178,9 +202,6 @@ class ReturnRequestAdmin(admin.ModelAdmin):
         'order__customer_name',
         'order__phone',
     )
-
-    # Refund status list page se edit kar sakte ho
-    list_editable = ('refund_status',)
 
     readonly_fields = (
         'created_at',
@@ -220,23 +241,23 @@ class ReturnRequestAdmin(admin.ModelAdmin):
     ordering = ('-created_at',)
 
     def save_model(self, request, obj, form, change):
-
         old_status = None
+        old_refund_status = None
 
         if change:
             old_request = ReturnRequest.objects.get(pk=obj.pk)
             old_status = old_request.status
+            old_refund_status = old_request.refund_status
 
         super().save_model(request, obj, form, change)
 
+        order = obj.order
+
+        # Return Approved / Rejected emails
         if old_status != obj.status:
 
-            order = obj.order
-
             if obj.status == 'Approved':
-
                 subject = 'MyShop - Return Request Approved'
-
                 message = f"""Hello {order.customer_name},
 
 Your return request for Order #{order.id} has been approved.
@@ -244,13 +265,12 @@ Your return request for Order #{order.id} has been approved.
 Our team will process your refund according to the refund policy.
 
 Thank you,
-MyShop Team
-"""
+MyShop Team"""
+
+                send_status_email(order, subject, message)
 
             elif obj.status == 'Rejected':
-
                 subject = 'MyShop - Return Request Rejected'
-
                 message = f"""Hello {order.customer_name},
 
 Your return request for Order #{order.id} has been rejected.
@@ -260,17 +280,26 @@ Reason: {obj.rejection_reason or 'No specific reason provided.'}
 For further assistance, please contact our support team.
 
 Thank you,
-MyShop Team
-"""
+MyShop Team"""
 
-            else:
-                return
+                send_status_email(order, subject, message)
 
-            try:
-                sent = send_order_email(order, subject, message)
+        # Refund Processed email
+        if old_refund_status != obj.refund_status:
+            if obj.refund_status == 'Refunded':
 
-                if not sent:
-                    print(f"RETURN EMAIL SKIPPED: Order #{order.id} has no registered email.")
+                subject = 'MyShop - Your Refund Has Been Processed'
 
-            except Exception as e:
-                print(f"RETURN STATUS EMAIL ERROR: {e}")
+                message = f"""Hello {order.customer_name},
+
+Good news! Your refund for Order #{order.id} has been processed.
+
+Refund Amount: Rs. {order.total_amount}
+
+Please check your original payment method or contact your bank for the credit.
+
+Thank you for shopping with MyShop.
+
+MyShop Team"""
+
+                send_status_email(order, subject, message)

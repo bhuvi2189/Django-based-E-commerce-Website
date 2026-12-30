@@ -1,4 +1,3 @@
-
 from django.db import models, transaction
 from decimal import Decimal
 from io import BytesIO
@@ -443,8 +442,6 @@ def checkout(request):
 
         selected_address = None
 
-        # SELECT SAVED ADDRESS
-
         if address_id:
 
             selected_address = get_object_or_404(
@@ -459,8 +456,6 @@ def checkout(request):
             city = selected_address.city
             state = selected_address.state
             pincode = selected_address.pincode
-
-        # ENTER NEW ADDRESS
 
         else:
 
@@ -491,8 +486,6 @@ def checkout(request):
         payment_method = request.POST.get(
             'payment_method', 'COD'
         )
-
-        # ADDRESS VALIDATION
 
         if not all([
             customer_name,
@@ -546,8 +539,6 @@ def checkout(request):
                     selected_address=selected_address
                 )
             )
-
-        # CREATE ORDER
 
         try:
 
@@ -626,8 +617,6 @@ def checkout(request):
                 )
             )
 
-        # SAVE NEW ADDRESS
-
         if not address_id and save_address:
 
             make_default = not saved_addresses.filter(
@@ -645,11 +634,7 @@ def checkout(request):
                 is_default=make_default
             )
 
-        # CLEAR COUPON
-
         request.session.pop('coupon_code', None)
-
-        # COD PAYMENT AND EMAIL
 
         if payment_method == 'COD':
 
@@ -685,8 +670,6 @@ Team MyShop
                 'order_success',
                 order_id=order.id
             )
-
-        # ONLINE DEMO PAYMENT
 
         request.session['pending_demo_order_id'] = order.id
         request.session['cart'] = {}
@@ -742,8 +725,6 @@ def demo_payment(request, order_id):
             order.status = 'Order Placed'
 
             order.save()
-
-            # SEND ORDER CONFIRMATION EMAIL
 
             send_order_notification(
                 order,
@@ -866,7 +847,7 @@ def track_order(request, order_id):
 
 
 # ==========================================
-# 14. CANCEL ORDER
+# 14. CANCEL ORDER WITH EMAIL NOTIFICATION
 # ==========================================
 
 @login_required(login_url='login')
@@ -901,6 +882,25 @@ def cancel_order(request, order_id):
         order.save(
             update_fields=['status']
         )
+
+    # SEND CANCELLATION EMAIL AFTER STATUS IS SAVED
+
+    send_order_notification(
+        order,
+        'MyShop - Your Order Has Been Cancelled',
+        f"""Hello {order.customer_name},
+
+Your order #{order.id} has been successfully cancelled.
+
+Order Amount: Rs. {order.total_amount}
+Payment Method: {order.get_payment_method_display()}
+Payment Status: {order.payment_status}
+
+If you have any questions, please contact our support team.
+
+Thank you,
+MyShop Team"""
+    )
 
     return redirect('my_orders')
 
@@ -1074,8 +1074,6 @@ def download_invoice(request, order_id):
 
     width, height = A4
 
-    # SHOP DETAILS
-
     pdf.setFont("Helvetica-Bold", 24)
 
     pdf.drawString(
@@ -1098,8 +1096,6 @@ def download_invoice(request, order_id):
         width - 50,
         height - 105
     )
-
-    # INVOICE DETAILS
 
     pdf.setFont("Helvetica", 10)
 
@@ -1126,8 +1122,6 @@ def download_invoice(request, order_id):
         height - 195,
         f"Order Status: {order.status}"
     )
-
-    # CUSTOMER DETAILS
 
     pdf.setFont("Helvetica-Bold", 12)
 
@@ -1162,8 +1156,6 @@ def download_invoice(request, order_id):
         height - 315,
         f"City: {order.city}, {order.state} - {order.pincode}"
     )
-
-    # PRODUCT TABLE
 
     pdf.setFont("Helvetica-Bold", 12)
 
@@ -1220,8 +1212,6 @@ def download_invoice(request, order_id):
 
         y -= 25
 
-    # PAYMENT DETAILS
-
     if y < 130:
 
         pdf.showPage()
@@ -1264,8 +1254,6 @@ def download_invoice(request, order_id):
         f"Payment Status: {order.payment_status}"
     )
 
-    # FOOTER
-
     pdf.setFont("Helvetica-Bold", 11)
 
     pdf.drawCentredString(
@@ -1273,8 +1261,6 @@ def download_invoice(request, order_id):
         40,
         "Thank you for shopping with MyShop!"
     )
-
-    # FINISH PDF
 
     pdf.save()
 
