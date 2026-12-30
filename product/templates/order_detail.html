@@ -1,0 +1,57 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h2 class="fw-bold mb-4">Order #{{ order.id }}</h2>
+
+    <div class="card p-4 mb-4">
+        <h5>Order Information</h5>
+        <p><strong>Date:</strong> {{ order.created_at|date:"d M Y, h:i A" }}</p>
+        <p><strong>Status:</strong> {{ order.status }}</p>
+        <p><strong>Payment:</strong> {{ order.get_payment_method_display }}</p>
+        <p><strong>Payment Status:</strong> {{ order.payment_status }}</p>
+        <h5 class="text-primary">Total: ₹{{ order.total_amount }}</h5>
+    </div>
+
+    <div class="card p-4 mb-4">
+        <h5>Delivery Address</h5>
+        <p>{{ order.customer_name }}</p>
+        <p>{{ order.phone }}</p>
+        <p>{{ order.address }}</p>
+        <p>{{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+    </div>
+
+    <div class="card p-4">
+        <h5 class="mb-3">Ordered Products</h5>
+
+        {% for item in order.items.all %}
+        <div class="border rounded p-3 mb-3">
+            <h6>{{ item.product.title }}</h6>
+            <p>Price: ₹{{ item.price }}</p>
+            <p>Quantity: {{ item.quantity }}</p>
+            <strong>Subtotal: ₹{{ item.line_total }}</strong>
+
+            <div class="mt-2">
+                <a href="{% url 'product_detail' item.product.id %}"
+                   class="btn btn-outline-primary btn-sm">
+                    View Product / Review
+                </a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No products found.</p>
+        {% endfor %}
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'track_order' order.id %}"
+           class="btn btn-primary">Track Order</a>
+
+        <a href="{% url 'my_orders' %}"
+           class="btn btn-outline-secondary">Back to My Orders</a>
+    </div>
+
+</div>
+{% endblock %}
