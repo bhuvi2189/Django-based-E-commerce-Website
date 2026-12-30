@@ -62,10 +62,18 @@ urlpatterns = [
         name='order_detail'
     ),
 
+    # NORMAL LOGIN-BASED TRACKING
     path(
         'track-order/<int:order_id>/',
         views.track_order,
         name='track_order'
+    ),
+
+    # SECURE EMAIL TRACKING
+    path(
+        'track-order/<int:order_id>/<str:token>/',
+        views.email_track_order,
+        name='email_track_order'
     ),
 
     path(

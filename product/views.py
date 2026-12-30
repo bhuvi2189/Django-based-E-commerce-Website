@@ -13,6 +13,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
 from .email_utils import send_order_email
+from django.core import signing
 
 from .models import (
     Product,
@@ -832,6 +833,10 @@ def order_detail(request, order_id):
 # 13. ORDER TRACKING
 # ==========================================
 
+# ==========================================
+# 13. ORDER TRACKING
+# ==========================================
+
 @login_required(login_url='login')
 def track_order(request, order_id):
 
@@ -843,6 +848,41 @@ def track_order(request, order_id):
 
     return render(request, 'order_tracking.html', {
         'order': order
+    })
+
+# ==========================================
+# EMAIL ORDER TRACKING
+# ==========================================
+
+def email_track_order(request, order_id, token):
+
+    try:
+        data = signing.loads(
+            token,
+            salt='myshop.order.tracking',
+            max_age=60 * 60 * 24 * 30
+        )
+
+        if data.get('order_id') != order_id:
+            return HttpResponse(
+                "Invalid tracking link.",
+                status=403
+            )
+
+    except signing.BadSignature:
+        return HttpResponse(
+            "This tracking link is invalid or expired.",
+            status=403
+        )
+
+    order = get_object_or_404(
+        Order,
+        id=order_id
+    )
+
+    return render(request, 'order_tracking.html', {
+        'order': order,
+        'email_tracking': True
     })
 
 

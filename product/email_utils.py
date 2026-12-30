@@ -1,8 +1,10 @@
+
 from io import BytesIO
 from html import escape
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
+from django.core import signing
 from django.urls import reverse
 
 from reportlab.pdfgen import canvas
@@ -96,12 +98,19 @@ def send_order_email(order, subject, message):
     ).rstrip('/')
 
     try:
+        token = signing.dumps(
+            {'order_id': order.id},
+            salt='myshop.order.tracking'
+        )
+
         tracking_path = reverse(
-            'track_order',
-            args=[order.id]
+            'email_track_order',
+            args=[order.id, token]
         )
 
         tracking_url = f"{site_url}{tracking_path}"
+
+        print("TRACKING URL GENERATED:", tracking_url)
 
     except Exception as e:
         print("TRACKING URL ERROR:", repr(e))
