@@ -4,9 +4,13 @@ from . import views
 
 
 urlpatterns = [
+    path('dashboard/', views.admin_dashboard, name='admin_dashboard'),
+    path('', views.product, name='product'),
 
     # PRODUCT
-    path('', views.product, name='product'),
+
+    # PROFESSIONAL ADMIN DASHBOARD
+
 
     path(
         'product-detail/<int:id>/',

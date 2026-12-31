@@ -20,30 +20,53 @@
                     {% endfor %}
                 {% endif %}
 
-                <form method="POST">
+                <form method="POST" autocomplete="off">
                     {% csrf_token %}
+
+                    <!-- Preserve dashboard redirect -->
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ request.GET.next|default:'' }}"
+                    >
 
                     <div class="mb-3">
                         <label class="form-label">Username</label>
-                        <input type="text" name="username"
-                               class="form-control" required>
+                        <input
+                            type="text"
+                            name="username"
+                            class="form-control"
+                            autocomplete="off"
+                            placeholder="Enter username"
+                            required
+                        >
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Password</label>
-                        <input type="password" name="password"
-                               class="form-control" required>
+                        <input
+                            type="password"
+                            name="password"
+                            class="form-control"
+                            autocomplete="new-password"
+                            placeholder="Enter password"
+                            required
+                        >
                     </div>
 
-                    <button type="submit"
-                            class="btn btn-primary w-100">
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100"
+                    >
                         Login
                     </button>
                 </form>
 
                 <p class="text-center mt-3 mb-0">
                     New to MyShop?
-                    <a href="{% url 'register' %}">Create an account</a>
+                    <a href="{% url 'register' %}">
+                        Create an account
+                    </a>
                 </p>
 
             </div>

@@ -15,6 +15,11 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
 from .email_utils import send_order_email
+from datetime import date
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import get_user_model
+from django.db.models import Sum
+from django.db.models.functions import TruncMonth
 from django.core import signing
 
 from .models import (
@@ -34,32 +39,110 @@ from .models import (
 # HELPER: CART DATA
 # ==========================================
 
-def get_cart_data(request):
 
-    cart_items = request.session.get('cart', {})
+# ==========================================
+# PROFESSIONAL ADMIN DASHBOARD
+# ==========================================
 
-    products = []
-    grand_total = Decimal('0.00')
+@staff_member_required(login_url='/accounts/login/')
+def admin_dashboard(request):
 
-    for product_id, quantity in cart_items.items():
+    User = get_user_model()
 
-        product_obj = Product.objects.filter(
-            id=product_id,
-            is_active=True
-        ).first()
+    total_products = Product.objects.count()
+    active_products = Product.objects.filter(is_active=True).count()
+    total_categories = Category.objects.count()
+    total_orders = Order.objects.count()
 
-        if product_obj is None:
-            continue
+    total_customers = User.objects.filter(
+        is_staff=False,
+        is_superuser=False
+    ).count()
 
-        quantity = int(quantity)
+    paid_orders = Order.objects.filter(
+        payment_status='Paid'
+    ).exclude(status='Cancelled')
 
-        product_obj.quantity = quantity
-        product_obj.line_total = product_obj.price * quantity
+    total_revenue = paid_orders.aggregate(
+        total=Sum('total_amount')
+    )['total'] or Decimal('0.00')
 
-        grand_total += product_obj.line_total
-        products.append(product_obj)
+    pending_orders = Order.objects.filter(
+        status__in=['Order Placed', 'Processing']
+    ).count()
 
-    return products, grand_total
+    delivered_orders = Order.objects.filter(
+        status='Delivered'
+    ).count()
+
+    cancelled_orders = Order.objects.filter(
+        status='Cancelled'
+    ).count()
+
+    pending_returns = ReturnRequest.objects.filter(
+        status='Pending'
+    ).count()
+
+    total_returns = ReturnRequest.objects.count()
+
+    low_stock_products = Product.objects.filter(
+        is_active=True,
+        stock__lte=5
+    ).order_by('stock')[:8]
+
+    recent_orders = Order.objects.select_related(
+        'user'
+    ).order_by('-created_at')[:8]
+
+    current_date = timezone.localtime(timezone.now()).date()
+    current_month = current_date.year * 12 + current_date.month - 1
+
+    monthly_revenue = paid_orders.annotate(
+        month=TruncMonth('created_at')
+    ).values('month').annotate(
+        total=Sum('total_amount')
+    ).order_by('month')
+
+    revenue_map = {
+        (item['month'].year, item['month'].month): float(item['total'])
+        for item in monthly_revenue
+    }
+
+    chart_labels = []
+    chart_values = []
+
+    for offset in range(5, -1, -1):
+        month_index = current_month - offset
+        year, month_number = divmod(month_index, 12)
+        month_number += 1
+
+        month_date = date(year, month_number, 1)
+
+        chart_labels.append(month_date.strftime('%b %Y'))
+        chart_values.append(
+            revenue_map.get((year, month_number), 0)
+        )
+
+    context = {
+        'total_products': total_products,
+        'active_products': active_products,
+        'total_categories': total_categories,
+        'total_orders': total_orders,
+        'total_customers': total_customers,
+        'total_revenue': total_revenue,
+        'pending_orders': pending_orders,
+        'delivered_orders': delivered_orders,
+        'cancelled_orders': cancelled_orders,
+        'pending_returns': pending_returns,
+        'total_returns': total_returns,
+        'low_stock_products': low_stock_products,
+        'recent_orders': recent_orders,
+        'chart_labels': chart_labels,
+        'chart_values': chart_values,
+    }
+
+    return render(request, 'admin_dashboard.html', context)
+
 
 
 # ==========================================

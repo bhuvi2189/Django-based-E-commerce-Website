@@ -1,3 +1,4 @@
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
@@ -6,6 +7,9 @@ from django.contrib.auth import logout as auth_logout
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.conf import settings
+from django.db import connection
 
 from .models import Profile
 from product.models import Address, Order, Wishlist
@@ -54,7 +58,11 @@ def register(request):
             phone=phone
         )
 
-        messages.success(request, 'Account created successfully! Please login.')
+        messages.success(
+            request,
+            'Account created successfully! Please login.'
+        )
+
         return redirect('login')
 
     return render(request, 'register.html')
@@ -64,12 +72,13 @@ def register(request):
 # LOGIN
 # =====================================
 
+
 def login(request):
 
     if request.method == 'POST':
 
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
 
         user = authenticate(
             request,
@@ -78,8 +87,23 @@ def login(request):
         )
 
         if user is not None:
+
             auth_login(request, user)
+
             messages.success(request, 'Login successful!')
+
+            next_url = (
+                request.POST.get('next')
+                or request.GET.get('next')
+            )
+
+            if next_url and url_has_allowed_host_and_scheme(
+                url=next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+
             return redirect('product')
 
         messages.error(request, 'Invalid username or password!')
@@ -95,6 +119,7 @@ def login(request):
 def logout(request):
 
     auth_logout(request)
+
     messages.success(request, 'You have been logged out.')
 
     return redirect('product')
@@ -167,11 +192,19 @@ def edit_profile(request):
             return redirect('edit_profile')
 
         if len(phone) > 15:
-            messages.error(request, 'Phone number cannot exceed 15 characters.')
+            messages.error(
+                request,
+                'Phone number cannot exceed 15 characters.'
+            )
             return redirect('edit_profile')
 
-        if User.objects.filter(email=email).exclude(id=request.user.id).exists():
-            messages.error(request, 'This email is already registered.')
+        if User.objects.filter(email=email).exclude(
+            id=request.user.id
+        ).exists():
+            messages.error(
+                request,
+                'This email is already registered.'
+            )
             return redirect('edit_profile')
 
         request.user.email = email
@@ -183,6 +216,7 @@ def edit_profile(request):
         profile.save()
 
         messages.success(request, 'Profile updated successfully!')
+
         return redirect('my_account')
 
     return render(request, 'edit_profile.html', {
@@ -220,7 +254,9 @@ def add_address(request):
             return redirect('add_address')
 
         if is_default:
-            Address.objects.filter(user=request.user).update(is_default=False)
+            Address.objects.filter(
+                user=request.user
+            ).update(is_default=False)
 
         Address.objects.create(
             user=request.user,
@@ -234,6 +270,7 @@ def add_address(request):
         )
 
         messages.success(request, 'Address added successfully!')
+
         return redirect('my_account')
 
     return render(request, 'address_form.html', {
@@ -278,7 +315,9 @@ def edit_address(request, id):
             return redirect('edit_address', id=id)
 
         if is_default:
-            Address.objects.filter(user=request.user).update(is_default=False)
+            Address.objects.filter(
+                user=request.user
+            ).update(is_default=False)
 
         address_obj.full_name = full_name
         address_obj.phone = phone
@@ -291,6 +330,7 @@ def edit_address(request, id):
         address_obj.save()
 
         messages.success(request, 'Address updated successfully!')
+
         return redirect('my_account')
 
     return render(request, 'address_form.html', {
