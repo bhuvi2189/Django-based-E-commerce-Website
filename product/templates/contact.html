@@ -1,46 +1,174 @@
 
 {% extends 'base.html' %}
 
-{% block title %}Contact Us - MyShop{% endblock %}
+{% block title %}Contact Us - BhuviShop{% endblock %}
 
 {% block main %}
+
+<style>
+    .contact-heading {
+        color: #172337;
+    }
+
+    .contact-info-card {
+        background: linear-gradient(145deg, #172337, #2874f0);
+        border-radius: 16px;
+        color: white;
+    }
+
+    .contact-info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    .contact-info-item i {
+        font-size: 23px;
+        color: #ff9f00;
+        min-width: 25px;
+    }
+
+    .contact-info-item a {
+        color: white;
+        text-decoration: none;
+        word-break: break-word;
+    }
+
+    .contact-info-item a:hover {
+        color: #ffcc80;
+    }
+
+    .contact-social a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(255,255,255,.5);
+        border-radius: 50%;
+        color: white;
+        text-decoration: none;
+        font-size: 19px;
+        transition: .3s;
+    }
+
+    .contact-social a:hover {
+        background: #ff9f00;
+        border-color: #ff9f00;
+        color: #172337;
+        transform: translateY(-3px);
+    }
+
+    .contact-form-card {
+        border-radius: 16px;
+    }
+
+    .contact-form-card .form-control {
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .contact-form-card .form-control:focus {
+        border-color: #2874f0;
+        box-shadow: 0 0 0 .2rem rgba(40,116,240,.12);
+    }
+
+    .contact-submit {
+        background: #2874f0;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 25px;
+        font-weight: 600;
+    }
+
+    .contact-submit:hover {
+        background: #1558c0;
+        color: white;
+    }
+</style>
 
 <div class="container py-5">
 
     <div class="text-center mb-5">
-        <h1 class="fw-bold">Contact Us</h1>
-        <p class="text-muted">We would love to hear from you!</p>
+        <h1 class="fw-bold contact-heading">Contact BhuviShop</h1>
+        <p class="text-muted">
+            Have a question, suggestion or need help?
+            We'd love to hear from you.
+        </p>
     </div>
 
     <div class="row g-4">
 
         <!-- CONTACT INFORMATION -->
         <div class="col-lg-5">
-            <div class="p-4 rounded-3 h-100 text-white"
-                 style="background:#2874f0;">
 
-                <h3 class="fw-bold mb-4">Get In Touch</h3>
+            <div class="contact-info-card p-4 p-lg-5 h-100">
 
-                <div class="mb-4">
-                    <h5>📧 Email Address</h5>
-                    <p>your-email@example.com</p>
+                <h3 class="fw-bold mb-3">Get In Touch</h3>
+
+                <p class="mb-4 text-white-50">
+                    Feel free to reach out for any queries,
+                    feedback or assistance.
+                </p>
+
+                <div class="contact-info-item">
+                    <i class="bi bi-envelope-fill"></i>
+                    <div>
+                        <h6 class="fw-bold mb-1">Email Address</h6>
+                        <a href="mailto:bhuvnesh2189@gmail.com">
+                            bhuvnesh2189@gmail.com
+                        </a>
+                    </div>
                 </div>
 
-                <div class="mb-4">
-                    <h5>📞 Phone Number</h5>
-                    <p>+91 XXXXXXXXXX</p>
+                <div class="contact-info-item">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <div>
+                        <h6 class="fw-bold mb-1">Location</h6>
+                        <p class="mb-0 text-white-50">India</p>
+                    </div>
                 </div>
 
-                <div class="mb-4">
-                    <h5>📍 Location</h5>
-                    <p>Your City, India</p>
+                <div class="contact-info-item">
+                    <i class="bi bi-clock-fill"></i>
+                    <div>
+                        <h6 class="fw-bold mb-1">Support</h6>
+                        <p class="mb-0 text-white-50">
+                            Send us a message anytime.
+                            We'll respond as soon as possible.
+                        </p>
+                    </div>
                 </div>
 
-                <h5>Follow Us</h5>
-                <div class="d-flex gap-3 mt-3">
-                    <a href="#" class="text-white">Instagram</a>
-                    <a href="#" class="text-white">LinkedIn</a>
-                    <a href="#" class="text-white">GitHub</a>
+                <hr class="border-light opacity-25">
+
+                <h5 class="fw-bold mb-3">Connect With Me</h5>
+
+                <div class="contact-social d-flex gap-3">
+
+                    <a href="https://www.instagram.com/admant_bhuvi990/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="https://www.linkedin.com/in/thebhuvanesh/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="LinkedIn">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+
+                    <a href="https://github.com/bhuvi2189"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="GitHub">
+                        <i class="bi bi-github"></i>
+                    </a>
+
                 </div>
 
             </div>
@@ -48,9 +176,28 @@
 
         <!-- CONTACT FORM -->
         <div class="col-lg-7">
-            <div class="bg-white shadow-sm rounded-3 p-4">
 
-                <h3 class="fw-bold mb-4">Send Us a Message</h3>
+            <div class="bg-white shadow-sm contact-form-card p-4 p-lg-5 h-100">
+
+                <h3 class="fw-bold mb-2">Send Us a Message</h3>
+
+                <p class="text-muted mb-4">
+                    Fill out the form below and we'll get back to you.
+                </p>
+
+                {% if success_message %}
+                    <div class="alert alert-success" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        {{ success_message }}
+                    </div>
+                {% endif %}
+
+                {% if error_message %}
+                    <div class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+                        {{ error_message }}
+                    </div>
+                {% endif %}
 
                 <form method="POST">
                     {% csrf_token %}
@@ -58,37 +205,67 @@
                     <div class="row g-3">
 
                         <div class="col-md-6">
-                            <label class="form-label">Your Name</label>
-                            <input type="text" name="name"
-                                   class="form-control"
-                                   placeholder="Enter your name" required>
+                            <label class="form-label fw-semibold">
+                                Your Name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                class="form-control"
+                                placeholder="Enter your name"
+                                maxlength="150"
+                                value="{{ form_data.name|default:'' }}"
+                                required>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Email Address</label>
-                            <input type="email" name="email"
-                                   class="form-control"
-                                   placeholder="Enter your email" required>
+                            <label class="form-label fw-semibold">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                name="email"
+                                class="form-control"
+                                placeholder="Enter your email"
+                                maxlength="254"
+                                value="{{ form_data.email|default:'' }}"
+                                required>
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label">Subject</label>
-                            <input type="text" name="subject"
-                                   class="form-control"
-                                   placeholder="Enter subject" required>
+                            <label class="form-label fw-semibold">
+                                Subject
+                            </label>
+
+                            <input
+                                type="text"
+                                name="subject"
+                                class="form-control"
+                                placeholder="What is this regarding?"
+                                maxlength="200"
+                                value="{{ form_data.subject|default:'' }}"
+                                required>
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label">Message</label>
-                            <textarea name="message"
-                                      class="form-control"
-                                      rows="5"
-                                      placeholder="Write your message..."
-                                      required></textarea>
+                            <label class="form-label fw-semibold">
+                                Your Message
+                            </label>
+
+                            <textarea
+                                name="message"
+                                class="form-control"
+                                rows="5"
+                                maxlength="5000"
+                                placeholder="Write your message here..."
+                                required>{{ form_data.message|default:'' }}</textarea>
                         </div>
 
                         <div class="col-12">
-                            <button type="submit" class="primary-btn">
+                            <button type="submit" class="contact-submit">
+                                <i class="bi bi-send-fill me-2"></i>
                                 Send Message
                             </button>
                         </div>

@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.core.mail import EmailMessage
 from django.db import models, transaction
 from decimal import Decimal
 from io import BytesIO
@@ -1032,13 +1034,78 @@ def add_review(request, id):
     return redirect('product_detail', id=id)
 
 
+
 # ==========================================
 # 18. CONTACT US
 # ==========================================
 
 def contact(request):
+    success_message = None
+    error_message = None
+    form_data = {}
 
-    return render(request, 'contact.html')
+    if request.method == 'POST':
+
+        name = request.POST.get('name', '').strip()
+        email = request.POST.get('email', '').strip()
+        subject = request.POST.get('subject', '').strip()
+        message = request.POST.get('message', '').strip()
+
+        form_data = {
+            'name': name,
+            'email': email,
+            'subject': subject,
+            'message': message,
+        }
+
+        if not all([name, email, subject, message]):
+            error_message = "Please fill in all fields."
+
+        elif len(name) > 150 or len(email) > 254 or len(subject) > 200 or len(message) > 5000:
+            error_message = "Please check the length of your details."
+
+        else:
+            try:
+                email_body = (
+                    "New Contact Message - BhuviShop\n\n"
+                    f"Name: {name}\n"
+                    f"Customer Email: {email}\n"
+                    f"Subject: {subject}\n\n"
+                    f"Message:\n{message}\n"
+                )
+
+                email_message = EmailMessage(
+                    subject=f"[BhuviShop Contact] {subject}",
+                    body=email_body,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    to=[settings.EMAIL_HOST_USER],
+                    reply_to=[email],
+                )
+
+                email_message.send(fail_silently=False)
+
+                print("CONTACT EMAIL SENT SUCCESSFULLY")
+
+                success_message = (
+                    "Your message has been sent successfully! "
+                    "We will get back to you soon."
+                )
+
+                form_data = {}
+
+            except Exception as e:
+                print("CONTACT EMAIL ERROR:", str(e))
+
+                error_message = (
+                    "Sorry, your message could not be sent. "
+                    "Please try again later."
+                )
+
+    return render(request, 'contact.html', {
+        'success_message': success_message,
+        'error_message': error_message,
+        'form_data': form_data,
+    })
 
 
 # ==========================================
