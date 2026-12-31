@@ -1,3 +1,5 @@
+```html
+{% load static %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -5,247 +7,242 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>BhuviShop | Admin Dashboard</title>
+    <title>Admin Dashboard | BhuviShop</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        :root {
-            --primary: #4f46e5;
-            --sidebar: #111827;
-            --background: #f5f6fa;
-            --text: #1f2937;
-            --muted: #6b7280;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
+            background: #f5f7fb;
+            font-family: Arial, sans-serif;
+            color: #263238;
             margin: 0;
-            background: var(--background);
-            font-family: Inter, "Segoe UI", sans-serif;
-            color: var(--text);
         }
 
         .sidebar {
-            width: 255px;
+            width: 250px;
             height: 100vh;
             position: fixed;
             top: 0;
             left: 0;
-            background: var(--sidebar);
+            background: #172554;
             color: white;
-            padding: 25px 18px;
-            z-index: 1000;
+            padding: 25px 15px;
             overflow-y: auto;
+            z-index: 1000;
         }
 
         .brand {
-            font-size: 25px;
+            font-size: 23px;
             font-weight: 800;
-            margin-bottom: 38px;
-            padding-left: 10px;
+            text-align: center;
+            margin-bottom: 35px;
         }
 
-        .brand span {
-            color: #f97316;
-        }
-
-        .menu-label {
-            color: #9ca3af;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            margin: 25px 10px 12px;
-        }
+        .brand span { color: #fbbf24; }
 
         .sidebar a {
             display: flex;
             align-items: center;
-            gap: 13px;
-            padding: 12px 14px;
-            margin-bottom: 6px;
-            border-radius: 9px;
-            color: #cbd5e1;
+            gap: 12px;
+            color: #dbeafe;
             text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 7px;
             font-size: 14px;
-            transition: .2s;
+            transition: 0.2s;
         }
 
         .sidebar a:hover,
         .sidebar a.active {
-            background: #312e81;
+            background: #2563eb;
             color: white;
         }
 
-        .sidebar a i {
-            font-size: 17px;
-        }
+        .sidebar a i { font-size: 18px; }
 
         .main-content {
-            margin-left: 255px;
-            padding: 30px;
+            margin-left: 250px;
+            padding: 25px;
         }
 
         .topbar {
+            background: white;
+            padding: 18px 22px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
-        .page-title {
-            font-size: 26px;
-            font-weight: 800;
-            margin: 0;
-        }
+        .topbar h4 { margin: 0; font-weight: 700; }
 
-        .subtitle {
-            color: var(--muted);
+        .welcome-text {
+            color: #64748b;
             font-size: 13px;
-            margin-top: 6px;
+            margin-top: 5px;
         }
 
         .admin-profile {
             display: flex;
             align-items: center;
-            gap: 12px;
-            background: white;
-            padding: 10px 15px;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0,0,0,.04);
+            gap: 10px;
+            font-weight: 600;
         }
 
-        .profile-icon {
-            width: 38px;
-            height: 38px;
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background: #dbeafe;
+            color: #1d4ed8;
             border-radius: 50%;
-            display: grid;
-            place-items: center;
-            background: #e0e7ff;
-            color: var(--primary);
-            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
         }
 
-        .stat-card,
-        .panel {
-            background: white;
-            border-radius: 15px;
-            padding: 22px;
-            box-shadow: 0 3px 15px rgba(0,0,0,.035);
-            height: 100%;
+        .section-heading {
+            font-size: 19px;
+            font-weight: 700;
+            margin: 28px 0 16px;
         }
 
         .stat-card {
+            background: white;
+            border-radius: 13px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+            border: 1px solid #edf0f5;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.07);
+        }
+
+        .stat-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-
-        .stat-label {
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: 10px;
-        }
-
-        .stat-number {
-            font-size: 26px;
-            font-weight: 800;
-            margin: 0;
+            margin-bottom: 17px;
         }
 
         .stat-icon {
-            width: 49px;
-            height: 49px;
-            border-radius: 13px;
-            display: grid;
-            place-items: center;
-            font-size: 22px;
+            width: 45px;
+            height: 45px;
+            border-radius: 11px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 21px;
         }
 
-        .purple { background: #ede9fe; color: #7c3aed; }
+        .blue { background: #dbeafe; color: #2563eb; }
         .green { background: #dcfce7; color: #16a34a; }
         .orange { background: #ffedd5; color: #ea580c; }
-        .blue { background: #dbeafe; color: #2563eb; }
+        .purple { background: #f3e8ff; color: #9333ea; }
+        .red { background: #fee2e2; color: #dc2626; }
+        .cyan { background: #cffafe; color: #0891b2; }
 
-        .panel-title {
-            font-size: 17px;
-            font-weight: 750;
+        .stat-title {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 25px;
+            font-weight: 800;
+            color: #172554;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-description {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .dashboard-panel {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+            border: 1px solid #edf0f5;
+            height: 100%;
+        }
+
+        .panel-heading {
+            font-size: 16px;
+            font-weight: 700;
             margin-bottom: 20px;
         }
 
-        .chart-container {
-            height: 290px;
-        }
-
-        .table {
-            vertical-align: middle;
-            font-size: 13px;
-        }
+        .table { vertical-align: middle; font-size: 13px; }
 
         .table thead th {
-            color: var(--muted);
-            font-weight: 600;
-            border-bottom: 1px solid #e5e7eb;
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            border-bottom: 0;
+            padding: 13px;
+        }
+
+        .table tbody td {
+            padding: 14px 13px;
             white-space: nowrap;
         }
 
-        .table td {
-            padding-top: 15px;
-            padding-bottom: 15px;
-        }
-
-        .status {
+        .status-badge {
             display: inline-block;
             padding: 5px 10px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 700;
-            background: #f3f4f6;
-            color: #374151;
         }
 
-        .status-delivered {
-            background: #dcfce7;
-            color: #15803d;
-        }
+        .status-paid { background: #dcfce7; color: #15803d; }
+        .status-pending { background: #fef3c7; color: #b45309; }
+        .status-cancelled { background: #fee2e2; color: #b91c1c; }
+        .status-delivered { background: #dbeafe; color: #1d4ed8; }
 
-        .status-pending {
-            background: #fef3c7;
-            color: #b45309;
-        }
-
-        .status-cancelled {
-            background: #fee2e2;
-            color: #b91c1c;
-        }
-
-        .quick-action {
+        .quick-link {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 13px 0;
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .quick-action:last-child {
-            border-bottom: 0;
-        }
-
-        .quick-action a {
+            gap: 12px;
+            padding: 14px;
+            border: 1px solid #edf0f5;
+            border-radius: 10px;
             text-decoration: none;
-            color: var(--primary);
-            font-size: 13px;
-            font-weight: 650;
+            color: #334155;
+            margin-bottom: 10px;
+            transition: 0.2s;
         }
 
-        .stock-item {
+        .quick-link:hover {
+            background: #f8fafc;
+            border-color: #bfdbfe;
+            color: #2563eb;
+        }
+
+        .quick-link i { font-size: 19px; }
+        .quick-link span { font-size: 13px; font-weight: 600; }
+
+        .low-stock-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -254,38 +251,35 @@
             gap: 10px;
         }
 
-        .stock-item:last-child {
-            border-bottom: 0;
-        }
+        .low-stock-item:last-child { border-bottom: 0; }
+
+        .stock-name { font-size: 13px; font-weight: 600; }
 
         .stock-count {
+            background: #fee2e2;
             color: #dc2626;
-            font-weight: 750;
-            font-size: 13px;
+            padding: 5px 9px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
         }
 
-        .footer-note {
-            color: #9ca3af;
+        .footer {
             text-align: center;
+            color: #94a3b8;
             font-size: 12px;
-            margin-top: 35px;
+            padding: 25px 0 5px;
         }
 
-        @media(max-width: 900px) {
-            .sidebar {
-                width: 75px;
-                padding: 20px 10px;
-            }
+        @media (max-width: 991px) {
+            .sidebar { width: 210px; }
+            .main-content { margin-left: 210px; padding: 18px; }
+        }
 
-            .brand {
-                font-size: 0;
-                padding: 0;
-                text-align: center;
-            }
-
-            .brand span {
-                font-size: 23px;
-            }
+        @media (max-width: 767px) {
+            .sidebar { width: 65px; padding: 20px 7px; }
+            .brand { font-size: 0; margin-bottom: 25px; }
+            .brand:first-letter { font-size: 23px; }
 
             .sidebar a {
                 justify-content: center;
@@ -293,58 +287,32 @@
                 font-size: 0;
             }
 
-            .sidebar a i {
-                font-size: 20px;
-            }
+            .sidebar a i { font-size: 20px; }
 
-            .menu-label {
-                font-size: 0;
-            }
-
-            .main-content {
-                margin-left: 75px;
-                padding: 20px;
-            }
-        }
-
-        @media(max-width: 576px) {
-            .main-content {
-                padding: 15px;
-            }
-
-            .topbar {
-                align-items: flex-start;
-                flex-direction: column;
-            }
-
-            .page-title {
-                font-size: 22px;
-            }
-
-            .stat-number {
-                font-size: 22px;
-            }
+            .main-content { margin-left: 65px; padding: 12px; }
+            .topbar { padding: 14px; }
+            .topbar h4 { font-size: 17px; }
+            .admin-profile span { display: none; }
+            .stat-card { padding: 14px; }
+            .stat-value { font-size: 20px; }
+            .stat-title { font-size: 12px; }
+            .dashboard-panel { padding: 15px; }
         }
     </style>
 </head>
 
 <body>
 
-<!-- SIDEBAR -->
-<aside class="sidebar">
+<div class="sidebar">
 
-    <div class="brand">
-        Bhuvi<span>Shop.</span>
-    </div>
+    <div class="brand">Bhuvi<span>Shop.</span></div>
 
-    <div class="menu-label">MAIN MENU</div>
-
-    <a href="{% url 'admin_dashboard' %}" class="active">
-        <i class="bi bi-grid"></i> Dashboard
+    <a href="/admin-dashboard/" class="active">
+        <i class="bi bi-grid-1x2-fill"></i> Dashboard
     </a>
 
-    <a href="/admin/product/order/">
-        <i class="bi bi-bag"></i> Orders
+    <a href="/admin/">
+        <i class="bi bi-speedometer2"></i> Django Admin
     </a>
 
     <a href="/admin/product/product/">
@@ -355,359 +323,399 @@
         <i class="bi bi-tags"></i> Categories
     </a>
 
-    <div class="menu-label">MANAGEMENT</div>
-
-    <a href="/admin/auth/user/">
-        <i class="bi bi-people"></i> Customers
-    </a>
-
-    <a href="/admin/product/returnrequest/">
-        <i class="bi bi-arrow-return-left"></i> Returns
-    </a>
-
-    <a href="/admin/product/review/">
-        <i class="bi bi-star"></i> Reviews
+    <a href="/admin/product/order/">
+        <i class="bi bi-cart-check"></i> Orders
     </a>
 
     <a href="/admin/product/coupon/">
         <i class="bi bi-ticket-perforated"></i> Coupons
     </a>
 
-    <div class="menu-label">OTHER</div>
-
-    <a href="/admin/">
-        <i class="bi bi-gear"></i> Django Admin
+    <a href="/admin/product/review/">
+        <i class="bi bi-star"></i> Reviews
     </a>
 
-    <a href="/">
-        <i class="bi bi-shop"></i> Visit Store
+    <a href="/admin/product/returnrequest/">
+        <i class="bi bi-arrow-return-left"></i> Return Requests
     </a>
 
-    <a href="/admin/logout/">
+    <hr style="border-color: #475569;">
+
+    <a href="/" target="_blank">
+        <i class="bi bi-globe"></i> Visit Website
+    </a>
+
+    <a href="/accounts/logout/">
         <i class="bi bi-box-arrow-right"></i> Logout
     </a>
 
-</aside>
+</div>
 
-
-<!-- MAIN CONTENT -->
-<main class="main-content">
+<div class="main-content">
 
     <div class="topbar">
-
         <div>
-            <h1 class="page-title">Dashboard Overview</h1>
-            <p class="subtitle">
+            <h4>Admin Dashboard</h4>
+            <div class="welcome-text">
                 Welcome back! Here's what's happening with your store.
-            </p>
+            </div>
         </div>
 
         <div class="admin-profile">
-            <div class="profile-icon">
-                {{ request.user.username|first|upper }}
+            <div class="admin-avatar">
+                <i class="bi bi-person-fill"></i>
             </div>
+            <span>{{ request.user.username }}</span>
+        </div>
+    </div>
 
-            <div>
-                <div class="fw-bold small">
-                    {{ request.user.username }}
+    <h5 class="section-heading">Store Overview</h5>
+
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="bi bi-box-seam"></i></div>
                 </div>
-                <div class="text-secondary" style="font-size:11px;">
-                    Administrator
+                <div class="stat-title">Total Products</div>
+                <div class="stat-value">{{ total_products }}</div>
+                <div class="stat-description">Products in your store</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="bi bi-cart-check"></i></div>
+                </div>
+                <div class="stat-title">Total Orders</div>
+                <div class="stat-value">{{ total_orders }}</div>
+                <div class="stat-description">All customer orders</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple"><i class="bi bi-currency-rupee"></i></div>
+                </div>
+                <div class="stat-title">Total Revenue</div>
+                <div class="stat-value">₹{{ total_revenue|floatformat:2 }}</div>
+                <div class="stat-description">Successfully paid orders</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="bi bi-people"></i></div>
+                </div>
+                <div class="stat-title">Total Customers</div>
+                <div class="stat-value">{{ total_customers }}</div>
+                <div class="stat-description">Registered customers</div>
+            </div>
+        </div>
+
+    </div>
+
+    <h5 class="section-heading">Order & Inventory Statistics</h5>
+
+    <div class="row g-3">
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon blue"><i class="bi bi-boxes"></i></div>
+                </div>
+                <div class="stat-title">Categories</div>
+                <div class="stat-value">{{ total_categories }}</div>
+                <div class="stat-description">Available categories</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange"><i class="bi bi-hourglass-split"></i></div>
+                </div>
+                <div class="stat-title">Pending Orders</div>
+                <div class="stat-value">{{ pending_orders }}</div>
+                <div class="stat-description">Orders awaiting processing</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+                </div>
+                <div class="stat-title">Delivered Orders</div>
+                <div class="stat-value">{{ delivered_orders }}</div>
+                <div class="stat-description">Successfully delivered</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
+                </div>
+                <div class="stat-title">Cancelled Orders</div>
+                <div class="stat-value">{{ cancelled_orders }}</div>
+                <div class="stat-description">Cancelled customer orders</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon purple"><i class="bi bi-arrow-return-left"></i></div>
+                </div>
+                <div class="stat-title">Pending Returns</div>
+                <div class="stat-value">{{ pending_returns }}</div>
+                <div class="stat-description">Return requests awaiting action</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon cyan"><i class="bi bi-arrow-repeat"></i></div>
+                </div>
+                <div class="stat-title">Total Returns</div>
+                <div class="stat-value">{{ total_returns }}</div>
+                <div class="stat-description">All return requests</div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></div>
+                </div>
+                <div class="stat-title">Low Stock Products</div>
+                <div class="stat-value">{{ low_stock_products|length }}</div>
+                <div class="stat-description">Products with stock of 5 or less</div>
+            </div>
+        </div>
+
+        <!-- PENDING COD COLLECTION -->
+        <div class="col-xl-3 col-md-4 col-6">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon orange">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                </div>
+
+                <div class="stat-title">Pending COD Collection</div>
+
+                <div class="stat-value">
+                    ₹{{ pending_cod_collection|floatformat:2 }}
+                </div>
+
+                <div class="stat-description">
+                    {{ pending_cod_count }} unpaid COD orders
                 </div>
             </div>
         </div>
 
     </div>
 
+    <h5 class="section-heading">Revenue Analytics</h5>
 
-    <!-- STATISTICS -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-xl-3 col-sm-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Total Revenue</div>
-                    <h3 class="stat-number">
-                        ₹{{ total_revenue|floatformat:2 }}
-                    </h3>
-                </div>
-                <div class="stat-icon green">
-                    <i class="bi bi-currency-rupee"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-sm-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Total Orders</div>
-                    <h3 class="stat-number">{{ total_orders }}</h3>
-                </div>
-                <div class="stat-icon purple">
-                    <i class="bi bi-bag-check"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-sm-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Total Customers</div>
-                    <h3 class="stat-number">{{ total_customers }}</h3>
-                </div>
-                <div class="stat-icon blue">
-                    <i class="bi bi-people"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-sm-6">
-            <div class="stat-card">
-                <div>
-                    <div class="stat-label">Total Products</div>
-                    <h3 class="stat-number">{{ total_products }}</h3>
-                </div>
-                <div class="stat-icon orange">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-
-    <!-- SECONDARY STATISTICS -->
-    <div class="row g-3 mb-4">
-
-        <div class="col-lg-3 col-6">
-            <div class="panel">
-                <div class="stat-label">Active Products</div>
-                <h3 class="stat-number">{{ active_products }}</h3>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-6">
-            <div class="panel">
-                <div class="stat-label">Pending Orders</div>
-                <h3 class="stat-number">{{ pending_orders }}</h3>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-6">
-            <div class="panel">
-                <div class="stat-label">Delivered Orders</div>
-                <h3 class="stat-number">{{ delivered_orders }}</h3>
-            </div>
-        </div>
-
-        <div class="col-lg-3 col-6">
-            <div class="panel">
-                <div class="stat-label">Pending Returns</div>
-                <h3 class="stat-number">{{ pending_returns }}</h3>
-            </div>
-        </div>
-
-    </div>
-
-
-    <!-- CHART -->
-    <div class="row g-3 mb-4">
+    <div class="row g-3">
 
         <div class="col-lg-8">
-            <div class="panel">
-
-                <h5 class="panel-title">
-                    <i class="bi bi-graph-up-arrow me-2 text-primary"></i>
-                    Monthly Revenue
-                </h5>
-
-                <div class="chart-container">
+            <div class="dashboard-panel">
+                <div class="panel-heading">Monthly Revenue</div>
+                <div style="height: 300px;">
                     <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dashboard-panel">
+                <div class="panel-heading">Quick Actions</div>
+
+                <a href="/admin/product/product/add/" class="quick-link">
+                    <i class="bi bi-plus-circle text-primary"></i>
+                    <span>Add New Product</span>
+                </a>
+
+                <a href="/admin/product/category/add/" class="quick-link">
+                    <i class="bi bi-tags text-success"></i>
+                    <span>Add New Category</span>
+                </a>
+
+                <a href="/admin/product/order/" class="quick-link">
+                    <i class="bi bi-cart-check text-warning"></i>
+                    <span>Manage Orders</span>
+                </a>
+
+                <a href="/admin/product/coupon/" class="quick-link">
+                    <i class="bi bi-ticket-perforated text-info"></i>
+                    <span>Manage Coupons</span>
+                </a>
+
+                <a href="/admin/product/returnrequest/" class="quick-link">
+                    <i class="bi bi-arrow-return-left text-danger"></i>
+                    <span>Manage Returns</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <h5 class="section-heading">Store Management</h5>
+
+    <div class="row g-3">
+
+        <div class="col-lg-8">
+            <div class="dashboard-panel">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="panel-heading mb-0">Recent Orders</div>
+                    <a href="/admin/product/order/" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+
+                                <td>
+                                    {{ order.customer_name|default:order.user.username|default:"Guest" }}
+                                </td>
+
+                                <td>₹{{ order.total_amount|floatformat:2 }}</td>
+
+                                <td>
+                                    {% if order.payment_status == 'Paid' %}
+                                        <span class="status-badge status-paid">Paid</span>
+                                    {% else %}
+                                        <span class="status-badge status-pending">
+                                            {{ order.payment_status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if order.status == 'Delivered' %}
+                                        <span class="status-badge status-delivered">
+                                            {{ order.status }}
+                                        </span>
+                                    {% elif order.status == 'Cancelled' %}
+                                        <span class="status-badge status-cancelled">
+                                            {{ order.status }}
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-pending">
+                                            {{ order.status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ order.created_at|date:"d M Y" }}</td>
+                            </tr>
+
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">
+                                    No orders found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
                 </div>
 
             </div>
         </div>
 
         <div class="col-lg-4">
-            <div class="panel">
+            <div class="dashboard-panel">
 
-                <h5 class="panel-title">Quick Overview</h5>
-
-                <div class="quick-action">
-                    <span class="text-secondary small">Total Categories</span>
-                    <strong>{{ total_categories }}</strong>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="panel-heading mb-0">Low Stock Alerts</div>
+                    <i class="bi bi-exclamation-triangle text-danger fs-5"></i>
                 </div>
 
-                <div class="quick-action">
-                    <span class="text-secondary small">Cancelled Orders</span>
-                    <strong>{{ cancelled_orders }}</strong>
-                </div>
+                {% for product in low_stock_products %}
+                    <div class="low-stock-item">
+                        <div>
+                            <div class="stock-name">{{ product.title }}</div>
+                            <small class="text-muted">{{ product.category }}</small>
+                        </div>
 
-                <div class="quick-action">
-                    <span class="text-secondary small">Total Return Requests</span>
-                    <strong>{{ total_returns }}</strong>
-                </div>
+                        <span class="stock-count">
+                            {{ product.stock }} left
+                        </span>
+                    </div>
 
-                <div class="quick-action">
-                    <span class="text-secondary small">Active Products</span>
-                    <strong>{{ active_products }}</strong>
-                </div>
-
-                <div class="quick-action">
-                    <span class="text-secondary small">Manage Store</span>
-                    <a href="/admin/">Open Admin <i class="bi bi-arrow-up-right"></i></a>
-                </div>
+                {% empty %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle text-success fs-2"></i>
+                        <p class="text-muted mt-2 mb-0">
+                            All products have sufficient stock.
+                        </p>
+                    </div>
+                {% endfor %}
 
             </div>
         </div>
 
     </div>
 
-
-    <!-- RECENT ORDERS -->
-    <div class="panel mb-4">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="panel-title mb-0">Recent Orders</h5>
-            <a href="/admin/product/order/" class="text-decoration-none small">
-                View All
-            </a>
-        </div>
-
-        <div class="table-responsive">
-
-            <table class="table">
-
-                <thead>
-                    <tr>
-                        <th>ORDER ID</th>
-                        <th>CUSTOMER</th>
-                        <th>DATE</th>
-                        <th>AMOUNT</th>
-                        <th>PAYMENT</th>
-                        <th>STATUS</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for order in recent_orders %}
-                    <tr>
-                        <td class="fw-bold">#{{ order.id }}</td>
-                        <td>{{ order.customer_name }}</td>
-                        <td>{{ order.created_at|date:"d M Y" }}</td>
-                        <td class="fw-bold">₹{{ order.total_amount }}</td>
-                        <td>{{ order.payment_status }}</td>
-
-                        <td>
-                            {% if order.status == 'Delivered' %}
-                                <span class="status status-delivered">
-                                    Delivered
-                                </span>
-                            {% elif order.status == 'Cancelled' %}
-                                <span class="status status-cancelled">
-                                    Cancelled
-                                </span>
-                            {% else %}
-                                <span class="status status-pending">
-                                    {{ order.status }}
-                                </span>
-                            {% endif %}
-                        </td>
-                    </tr>
-
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">
-                            No orders found.
-                        </td>
-                    </tr>
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
-
+    <div class="footer">
+        © 2026 BhuviShop. All Rights Reserved.
+        <br>
+        Admin Dashboard
     </div>
 
-
-    <!-- LOW STOCK -->
-    <div class="panel">
-
-        <h5 class="panel-title">
-            <i class="bi bi-exclamation-triangle text-warning me-2"></i>
-            Low Stock Alerts
-        </h5>
-
-        {% for product in low_stock_products %}
-
-        <div class="stock-item">
-
-            <div>
-                <div class="fw-semibold small">
-                    {{ product.title }}
-                </div>
-                <div class="text-secondary" style="font-size:11px;">
-                    Product ID: #{{ product.id }}
-                </div>
-            </div>
-
-            <div class="stock-count">
-                {{ product.stock }} left
-            </div>
-
-        </div>
-
-        {% empty %}
-
-        <p class="text-secondary small mb-0">
-            All products have sufficient stock.
-        </p>
-
-        {% endfor %}
-
-    </div>
-
-
-    <div class="footer-note">
-        © 2026 BhuviShop Admin Dashboard. Built with Django.
-    </div>
-
-</main>
-
-
-{{ chart_labels|json_script:"revenue-labels" }}
-{{ chart_values|json_script:"revenue-values" }}
+</div>
 
 <script>
-    const labels = JSON.parse(
-        document.getElementById('revenue-labels').textContent
-    );
+    const chartLabels = {{ chart_labels|safe }};
+    const chartValues = {{ chart_values|safe }};
 
-    const values = JSON.parse(
-        document.getElementById('revenue-values').textContent
-    );
+    const ctx = document.getElementById('revenueChart');
 
-    const chartCanvas = document.getElementById('revenueChart');
-
-    new Chart(chartCanvas, {
+    new Chart(ctx, {
         type: 'line',
 
         data: {
-            labels: labels,
+            labels: chartLabels,
 
             datasets: [{
-                label: 'Revenue (₹)',
-                data: values,
-                borderColor: '#4f46e5',
-                backgroundColor: 'rgba(79, 70, 229, 0.10)',
+                label: 'Monthly Revenue (₹)',
+                data: chartValues,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.10)',
+                borderWidth: 3,
                 fill: true,
                 tension: 0.4,
-                borderWidth: 3,
                 pointRadius: 4,
-                pointBackgroundColor: '#4f46e5'
+                pointBackgroundColor: '#2563eb'
             }]
         },
 
@@ -717,7 +725,8 @@
 
             plugins: {
                 legend: {
-                    display: false
+                    display: true,
+                    position: 'top'
                 }
             },
 
@@ -735,5 +744,8 @@
     });
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
+```

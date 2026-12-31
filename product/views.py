@@ -1,26 +1,26 @@
+
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.db import models, transaction
 from decimal import Decimal
 from io import BytesIO
+from datetime import date
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import get_user_model
+from django.db.models import Q, Sum
+from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from django.http import HttpResponse
+from django.core import signing
 
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
 from .email_utils import send_order_email
-from datetime import date
-from django.contrib.admin.views.decorators import staff_member_required
-from django.contrib.auth import get_user_model
-from django.db.models import Sum
-from django.db.models.functions import TruncMonth
-from django.core import signing
 
 from .models import (
     Product,
@@ -38,6 +38,57 @@ from .models import (
 # ==========================================
 # HELPER: CART DATA
 # ==========================================
+
+def get_cart_data(request):
+
+    cart_items = request.session.get('cart', {})
+
+    if not isinstance(cart_items, dict):
+        cart_items = {}
+        request.session['cart'] = {}
+        request.session.modified = True
+
+    products = []
+    grand_total = Decimal('0.00')
+
+    for product_id, raw_quantity in cart_items.items():
+
+        try:
+            quantity = int(raw_quantity)
+            product_obj = Product.objects.filter(
+                id=int(product_id),
+                is_active=True
+            ).first()
+
+        except (TypeError, ValueError):
+            continue
+
+        if product_obj is None or quantity <= 0:
+            continue
+
+        quantity = min(quantity, product_obj.stock)
+
+        if quantity <= 0:
+            continue
+
+        subtotal = (
+            product_obj.price * quantity
+        ).quantize(Decimal('0.01'))
+
+        product_obj.quantity = quantity
+        product_obj.subtotal = subtotal
+        product_obj.line_total = subtotal
+
+        products.append(product_obj)
+        grand_total += subtotal
+
+        if quantity != int(raw_quantity):
+            cart_items[str(product_obj.id)] = quantity
+
+    request.session['cart'] = cart_items
+    request.session.modified = True
+
+    return products, grand_total
 
 
 # ==========================================
@@ -59,6 +110,7 @@ def admin_dashboard(request):
         is_superuser=False
     ).count()
 
+    # Only paid orders count as revenue.
     paid_orders = Order.objects.filter(
         payment_status='Paid'
     ).exclude(status='Cancelled')
@@ -66,6 +118,18 @@ def admin_dashboard(request):
     total_revenue = paid_orders.aggregate(
         total=Sum('total_amount')
     )['total'] or Decimal('0.00')
+
+    # Pending COD collection.
+    pending_cod_orders_qs = Order.objects.filter(
+        payment_method='COD',
+        payment_status='Pending'
+    ).exclude(status='Cancelled')
+
+    pending_cod_collection = pending_cod_orders_qs.aggregate(
+        total=Sum('total_amount')
+    )['total'] or Decimal('0.00')
+
+    pending_cod_orders = pending_cod_orders_qs.count()
 
     pending_orders = Order.objects.filter(
         status__in=['Order Placed', 'Processing']
@@ -106,12 +170,14 @@ def admin_dashboard(request):
     revenue_map = {
         (item['month'].year, item['month'].month): float(item['total'])
         for item in monthly_revenue
+        if item['month'] is not None
     }
 
     chart_labels = []
     chart_values = []
 
     for offset in range(5, -1, -1):
+
         month_index = current_month - offset
         year, month_number = divmod(month_index, 12)
         month_number += 1
@@ -130,6 +196,10 @@ def admin_dashboard(request):
         'total_orders': total_orders,
         'total_customers': total_customers,
         'total_revenue': total_revenue,
+
+        'pending_cod_collection': pending_cod_collection,
+        'pending_cod_orders': pending_cod_orders,
+
         'pending_orders': pending_orders,
         'delivered_orders': delivered_orders,
         'cancelled_orders': cancelled_orders,
@@ -142,7 +212,6 @@ def admin_dashboard(request):
     }
 
     return render(request, 'admin_dashboard.html', context)
-
 
 
 # ==========================================
@@ -373,7 +442,7 @@ def update_cart(request, id, action):
     cart_items = request.session.get('cart', {})
     product_id = str(id)
 
-    if product_id not in cart_items:
+    if not isinstance(cart_items, dict) or product_id not in cart_items:
         return redirect('cart')
 
     product_obj = Product.objects.filter(
@@ -918,10 +987,6 @@ def order_detail(request, order_id):
 # 13. ORDER TRACKING
 # ==========================================
 
-# ==========================================
-# 13. ORDER TRACKING
-# ==========================================
-
 @login_required(login_url='login')
 def track_order(request, order_id):
 
@@ -934,6 +999,7 @@ def track_order(request, order_id):
     return render(request, 'order_tracking.html', {
         'order': order
     })
+
 
 # ==========================================
 # EMAIL ORDER TRACKING
@@ -1007,8 +1073,6 @@ def cancel_order(request, order_id):
         order.save(
             update_fields=['status']
         )
-
-    # SEND CANCELLATION EMAIL AFTER STATUS IS SAVED
 
     send_order_notification(
         order,
@@ -1117,12 +1181,12 @@ def add_review(request, id):
     return redirect('product_detail', id=id)
 
 
-
 # ==========================================
 # 18. CONTACT US
 # ==========================================
 
 def contact(request):
+
     success_message = None
     error_message = None
     form_data = {}
@@ -1265,118 +1329,52 @@ def download_invoice(request, order_id):
     width, height = A4
 
     pdf.setFont("Helvetica-Bold", 24)
-
-    pdf.drawString(
-        50,
-        height - 50,
-        "MYSHOP"
-    )
+    pdf.drawString(50, height - 50, "MYSHOP")
 
     pdf.setFont("Helvetica-Bold", 16)
+    pdf.drawString(50, height - 90, "ORDER INVOICE")
 
-    pdf.drawString(
-        50,
-        height - 90,
-        "ORDER INVOICE"
-    )
-
-    pdf.line(
-        50,
-        height - 105,
-        width - 50,
-        height - 105
-    )
+    pdf.line(50, height - 105, width - 50, height - 105)
 
     pdf.setFont("Helvetica", 10)
-
-    pdf.drawString(
-        50,
-        height - 135,
-        f"Invoice Number: INV-{order.id}"
-    )
-
-    pdf.drawString(
-        50,
-        height - 155,
-        f"Order ID: #{order.id}"
-    )
-
-    pdf.drawString(
-        50,
-        height - 175,
-        f"Order Date: {order.created_at.strftime('%d-%m-%Y')}"
-    )
-
-    pdf.drawString(
-        50,
-        height - 195,
-        f"Order Status: {order.status}"
-    )
+    pdf.drawString(50, height - 135, f"Invoice Number: INV-{order.id}")
+    pdf.drawString(50, height - 155, f"Order ID: #{order.id}")
+    pdf.drawString(50, height - 175, f"Order Date: {order.created_at.strftime('%d-%m-%Y')}")
+    pdf.drawString(50, height - 195, f"Order Status: {order.status}")
 
     pdf.setFont("Helvetica-Bold", 12)
-
-    pdf.drawString(
-        50,
-        height - 235,
-        "Customer Details"
-    )
+    pdf.drawString(50, height - 235, "Customer Details")
 
     pdf.setFont("Helvetica", 10)
-
-    pdf.drawString(
-        50,
-        height - 255,
-        f"Name: {order.customer_name[:60]}"
-    )
-
-    pdf.drawString(
-        50,
-        height - 275,
-        f"Phone: {order.phone}"
-    )
-
-    pdf.drawString(
-        50,
-        height - 295,
-        f"Address: {order.address[:65]}"
-    )
-
-    pdf.drawString(
-        50,
-        height - 315,
-        f"City: {order.city}, {order.state} - {order.pincode}"
-    )
+    pdf.drawString(50, height - 255, f"Name: {order.customer_name[:60]}")
+    pdf.drawString(50, height - 275, f"Phone: {order.phone}")
+    pdf.drawString(50, height - 295, f"Address: {order.address[:65]}")
+    pdf.drawString(50, height - 315, f"City: {order.city}, {order.state} - {order.pincode}")
 
     pdf.setFont("Helvetica-Bold", 12)
-
-    pdf.drawString(
-        50,
-        height - 355,
-        "Ordered Products"
-    )
+    pdf.drawString(50, height - 355, "Ordered Products")
 
     y = height - 385
 
-    def draw_table_header():
+    def draw_table_header(header_y):
 
         pdf.setFont("Helvetica-Bold", 10)
 
-        pdf.drawString(50, y, "Product")
-        pdf.drawString(300, y, "Qty")
-        pdf.drawString(355, y, "Price")
-        pdf.drawString(450, y, "Total")
+        pdf.drawString(50, header_y, "Product")
+        pdf.drawString(300, header_y, "Qty")
+        pdf.drawString(355, header_y, "Price")
+        pdf.drawString(450, header_y, "Total")
 
         pdf.line(
             50,
-            y - 8,
+            header_y - 8,
             width - 50,
-            y - 8
+            header_y - 8
         )
 
-    draw_table_header()
+    draw_table_header(y)
 
     y -= 30
-
     pdf.setFont("Helvetica", 9)
 
     for item in order.items.select_related('product').all():
@@ -1384,13 +1382,11 @@ def download_invoice(request, order_id):
         if y < 100:
 
             pdf.showPage()
-
             y = height - 60
 
-            draw_table_header()
+            draw_table_header(y)
 
             y -= 30
-
             pdf.setFont("Helvetica", 9)
 
         product_name = item.product.title[:35]
@@ -1403,31 +1399,19 @@ def download_invoice(request, order_id):
         y -= 25
 
     if y < 130:
-
         pdf.showPage()
         y = height - 60
 
     y -= 10
 
-    pdf.line(
-        50,
-        y,
-        width - 50,
-        y
-    )
+    pdf.line(50, y, width - 50, y)
 
     y -= 30
 
     pdf.setFont("Helvetica-Bold", 12)
-
-    pdf.drawString(
-        50,
-        y,
-        f"Total Amount: Rs. {order.total_amount}"
-    )
+    pdf.drawString(50, y, f"Total Amount: Rs. {order.total_amount}")
 
     y -= 25
-
     pdf.setFont("Helvetica", 10)
 
     pdf.drawString(
@@ -1453,7 +1437,6 @@ def download_invoice(request, order_id):
     )
 
     pdf.save()
-
     buffer.seek(0)
 
     response = HttpResponse(
